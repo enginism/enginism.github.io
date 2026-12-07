@@ -16,7 +16,7 @@ While it will require (at least) two breakthroughs in software:
 **2\.** Writing (simulated) sensory input to the brain.   
 
 \+ But I'm sure that BCI hardware is the real bottleneck.
-Think about it. Considering that our neuron cannot response over 1kHz input, how can we input all the sensory inputs via something like neuralink N1 with ~1k channel? 
+Think about it. Considering that our neuron cannot response over 1kHz input, how can we input all the sensory inputs via something like [neuralink N1](https://neuralink.com/) with ~1k channel? 
     
 So I'm pouring myself towards BCI with EXTREMELY high bandwidth.
 
