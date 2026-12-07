@@ -4,21 +4,21 @@ hidemeta: true
 ---
 {{< about-intro photo="/images/jbwon_profile.jpg" alt="JB Won" >}}
 
-Hi, I'm JB (JongBum) Won.   
-CS undergrad @ Seoul National University.
-
 **I dream of exploring another world via full-dive VR.**
+
+Hi, I'm JB Won.   
+CS undergrad @ SNU
 
 {{< /about-intro >}}
 
-I believe it requires two breakthroughs:   
+While it will require (at least) two breakthroughs in software:   
 **1\.** Decoding motor commands to control a virtual body.   
 **2\.** Writing (simulated) sensory input to the brain.   
 
-\+ Also, understanding how we process sensory input can accelerate these.
+\+ But I'm sure that BCI hardware is the real bottleneck.
+Think about it. Considering that our neuron cannot response over 1kHz input, how can we input all the sensory inputs via something like neuralink N1 with ~1k channel? 
     
-<!-- So now I'm pouring myself into the intersection of neuroscience & AI.    -->
-So now I'm pouring myself into the intersection of those things.  
+So I'm pouring myself towards BCI with EXTREMELY high bandwidth.
 
 ---
 These are some projects I've done before.

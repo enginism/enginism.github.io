@@ -1,7 +1,7 @@
 ---
 title: I decided to dedicate the rest of my life to full-dive VR
 date: 2026-04-13
-draft: false
+draft: true
 tags:
   - temp1
   - temp2

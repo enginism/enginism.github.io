@@ -1,0 +1,619 @@
+---
+title: 전기 자극의 한계와 소멸파 광유전학 인공와우
+date: 2026-05-29
+draft: false
+summary: 전기 자극 기반 인공와우의 채널 한계와, 그것을 넘어서려는 소멸파 기반 광유전학 접근을 위·아래로 비교하는 인터랙티브 시각화.
+layout: single
+---
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>전기 자극의 한계와 소멸파 광유전학 인공와우 · Interactive Model</title>
+<meta name="description" content="전기 자극 기반 인공와우의 채널 한계와, 그것을 넘어서려는 소멸파 기반 광유전학 접근을 위·아래로 비교하는 인터랙티브 시각화. 원종범 / jbwon.com" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0d13;
+    --bg2:#0e131c;
+    --panel:#121926;
+    --panel-edge:#1f2a3a;
+    --ink:#e8eef6;
+    --muted:#8896a8;
+    --faint:#566276;
+    --amber:#ffb24d;
+    --amber-soft:#ff8d4d;
+    --rose:#ff6b7a;
+    --cyan:#4fe3c8;
+    --grid:#1a2230;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --sans:'IBM Plex Sans KR','IBM Plex Sans',system-ui,sans-serif;
+    --serif:'IBM Plex Serif',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;-webkit-font-smoothing:antialiased}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 78% -10%, rgba(255,140,77,0.06), transparent 60%),
+      radial-gradient(900px 500px at 5% 110%, rgba(79,227,200,0.05), transparent 55%),
+      var(--bg);
+    padding:clamp(18px,3.5vw,46px);
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* header */
+  header{margin-bottom:26px;opacity:0;transform:translateY(10px);animation:rise .7s .05s cubic-bezier(.2,.7,.2,1) forwards}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--amber);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--amber);display:inline-block;opacity:.7}
+  .eyebrow.cy{color:var(--cyan)}
+  .eyebrow.cy::before{background:var(--cyan)}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(25px,4.3vw,44px);line-height:1.12;letter-spacing:-.01em;margin-bottom:14px}
+  h1 em{font-style:italic;color:var(--amber)}
+  h1 em.cy{color:var(--cyan)}
+  .lede{max-width:62ch;color:var(--muted);font-size:clamp(14px,1.6vw,16px);line-height:1.65;font-weight:300}
+  .lede b{color:var(--ink);font-weight:500}
+
+  /* layout */
+  .stage{display:grid;grid-template-columns:1fr 332px;gap:18px;margin-top:28px}
+  @media(max-width:880px){.stage{grid-template-columns:1fr}}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--bg2));
+    border:1px solid var(--panel-edge);
+    border-radius:16px;
+    opacity:0;transform:translateY(14px);
+    animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .plot-card{padding:18px 18px 10px;animation-delay:.16s}
+  .side{display:flex;flex-direction:column;gap:18px}
+  .controls{padding:20px;animation-delay:.24s}
+  .readout{padding:20px;animation-delay:.32s}
+
+  /* plot */
+  .plot-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+  .plot-title{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted)}
+  .plot-title b{color:var(--ink);font-weight:600}
+  .legend{display:flex;gap:16px;font-family:var(--mono);font-size:10.5px;color:var(--faint);flex-wrap:wrap}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .swatch{width:14px;height:2px;border-radius:2px;display:inline-block}
+  .sw-env{background:var(--amber)}
+  .sw-thr{background:var(--rose);height:0;border-top:2px dashed var(--rose);width:16px}
+  .sw-bio{background:var(--cyan)}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  canvas{display:block;width:100%;height:auto;border-radius:8px}
+  .axis-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--faint);padding:6px 4px 4px;letter-spacing:.04em}
+
+  /* controls */
+  .ctl-title,.ro-title{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-bottom:16px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:20px;background:#0a0f18;padding:5px;border-radius:11px;border:1px solid var(--panel-edge)}
+  .seg button{
+    font-family:var(--sans);font-weight:500;font-size:12.5px;color:var(--muted);
+    background:transparent;border:0;border-radius:8px;padding:9px 4px;cursor:pointer;
+    transition:all .22s ease;line-height:1.25;
+  }
+  .seg button small{display:block;font-family:var(--mono);font-size:9.5px;color:var(--faint);font-weight:400;margin-top:2px}
+  .seg button:hover{color:var(--ink)}
+  .seg button.on{background:linear-gradient(180deg,#2a2013,#1c1810);color:var(--amber);box-shadow:inset 0 0 0 1px rgba(255,178,77,.35)}
+  .seg button.on small{color:var(--amber-soft)}
+
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin-bottom:9px}
+  .field label .val{font-family:var(--mono);font-size:13px;color:var(--ink);font-weight:500}
+  .field label .val u{color:var(--faint);text-decoration:none;font-size:11px;margin-left:1px}
+  .field.dim{opacity:.4}
+  .field.dim input{pointer-events:none}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:3px;background:var(--grid);outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(255,178,77,.14);transition:box-shadow .2s,transform .12s}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12);box-shadow:0 0 0 6px rgba(255,178,77,.2)}
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(255,178,77,.14)}
+
+  .toggle{display:flex;align-items:center;gap:11px;margin-top:20px;padding-top:18px;border-top:1px solid var(--panel-edge);cursor:pointer;user-select:none}
+  .toggle .box{width:34px;height:19px;border-radius:20px;background:var(--grid);position:relative;transition:background .25s;flex:0 0 auto}
+  .toggle .box::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--faint);transition:.25s}
+  .toggle.on .box{background:rgba(79,227,200,.25)}
+  .toggle.on .box::after{left:17px;background:var(--cyan)}
+  .toggle span{font-size:12.5px;color:var(--muted)}
+
+  /* readouts */
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .metric{background:#0a0f18;border:1px solid var(--panel-edge);border-radius:11px;padding:13px 14px}
+  .metric .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;line-height:1.3}
+  .metric .v{font-family:var(--mono);font-size:21px;font-weight:500;color:var(--ink);line-height:1}
+  .metric .v u{font-size:11px;color:var(--muted);text-decoration:none;margin-left:2px;font-weight:400}
+  .metric.hero{grid-column:1/-1;background:linear-gradient(180deg,rgba(255,140,77,.1),rgba(255,140,77,.02));border-color:rgba(255,178,77,.3)}
+  .metric.hero .v{font-size:30px;color:var(--amber)}
+  .metric.hero.cy{background:linear-gradient(180deg,rgba(79,227,200,.1),rgba(79,227,200,.02));border-color:rgba(79,227,200,.3)}
+  .metric.hero.cy .v{color:var(--cyan)}
+
+  .verdict{margin-top:15px;padding:13px 15px;border-radius:11px;font-size:12.5px;line-height:1.55;background:#0a0f18;border:1px solid var(--panel-edge);color:var(--muted)}
+  .verdict b{color:var(--ink);font-weight:600}
+  .verdict.warn{border-color:rgba(255,107,122,.3);background:rgba(255,107,122,.06)}
+  .verdict.ok{border-color:rgba(79,227,200,.28);background:rgba(79,227,200,.05)}
+
+  .modecmp{display:flex;gap:7px;margin-top:15px}
+  .chip{flex:1;text-align:center;background:#0a0f18;border:1px solid var(--panel-edge);border-radius:9px;padding:9px 4px}
+  .chip .cl{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+  .chip .cv{font-family:var(--mono);font-size:16px;color:var(--ink);margin-top:3px;font-weight:500}
+
+  /* notes */
+  .notes{margin-top:18px;padding:22px 24px;animation-delay:.4s}
+  .notes h2{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
+  .notes p{font-size:12.5px;line-height:1.7;color:var(--muted);max-width:90ch;margin-bottom:9px}
+  .notes p b{color:var(--ink);font-weight:500}
+  .notes .refs{font-family:var(--mono);font-size:11px;color:var(--faint);line-height:1.7;margin-top:8px}
+
+  /* section divider between the two demos */
+  .sbreak{display:flex;align-items:center;gap:16px;margin:56px 0 6px;color:var(--faint);font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+  .sbreak::before,.sbreak::after{content:"";flex:1;height:1px;background:var(--panel-edge)}
+
+  footer{margin-top:34px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.04em}
+  footer a{color:var(--amber);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  @keyframes rise{to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===================== SECTION 1 · 전기 자극 ===================== -->
+  <header>
+    <div class="eyebrow">Neural Prosthetics · Spatial Selectivity Model</div>
+    <h1>전기 자극 인공와우는 왜<br><em>채널 수에 한계</em>가 있는가</h1>
+    <p class="lede">인공와우는 전극을 12–22개씩 넣지만, 환자가 실제로 변별하는 독립 채널은 보통 <b>5–10개</b>에 그칩니다. 전류가 와우 안에서 넓게 퍼져 인접 전극끼리 자극 영역이 겹치기 때문입니다. 아래 모델은 공간 선택성 기울기(dB/mm)만으로 이 한계가 어떻게 결정되는지를 보여줍니다. <b>전극을 더 넣어도(N↑) 채널이 늘지 않는 지점</b>을 직접 만져보세요.</p>
+  </header>
+
+  <div class="stage">
+    <!-- PLOT -->
+    <div class="card plot-card">
+      <div class="plot-head">
+        <div class="plot-title">지각 자극 세기 <b>vs</b> 와우 내 위치</div>
+        <div class="legend">
+          <span><i class="swatch sw-env"></i>합성 흥분 패턴</span>
+          <span><i class="swatch sw-thr"></i>독립 기준선</span>
+          <span id="bioLeg" style="display:none"><i class="swatch sw-bio"></i>생물학적(참고)</span>
+        </div>
+      </div>
+      <canvas id="plot"></canvas>
+      <div class="axis-x">
+        <span>← 첨부 apex · 저주파</span>
+        <span id="axLen">20 mm 어레이</span>
+        <span>기저부 base · 고주파 →</span>
+      </div>
+    </div>
+
+    <!-- SIDE -->
+    <div class="side">
+      <div class="card controls">
+        <div class="ctl-title">자극 모드 · 공간 선택성</div>
+        <div class="seg" id="seg">
+          <button data-slope="1.2">Monopolar<small>1.2 dB/mm</small></button>
+          <button data-slope="3.7" class="on">Bipolar<small>3.7 dB/mm</small></button>
+          <button data-slope="7.4">Focusing<small>~7.4 dB/mm</small></button>
+        </div>
+
+        <div class="field">
+          <label>공간 선택성 기울기 <span class="val"><span id="slopeV">3.7</span><u> dB/mm</u></span></label>
+          <input type="range" id="slope" min="0.5" max="10" step="0.1" value="3.7">
+        </div>
+        <div class="field">
+          <label>전극(채널) 개수 N <span class="val" id="nV">22</span></label>
+          <input type="range" id="n" min="4" max="100" step="1" value="22">
+        </div>
+        <div class="field">
+          <label>어레이 삽입 길이 <span class="val"><span id="lenV">20</span><u> mm</u></span></label>
+          <input type="range" id="len" min="15" max="25" step="0.5" value="20">
+        </div>
+        <div class="field">
+          <label>독립 판정 기준 <span class="val"><span id="thrV">10</span><u> dB</u></span></label>
+          <input type="range" id="thr" min="6" max="15" step="0.5" value="10">
+        </div>
+
+        <div class="toggle" id="bioT">
+          <div class="box"></div>
+          <span>생물학적 와우의 날카로운 흥분 패턴 겹쳐보기 <em style="color:var(--faint);font-style:normal">(참고·예시)</em></span>
+        </div>
+      </div>
+
+      <div class="card readout">
+        <div class="ro-title">계산 결과 · Live</div>
+        <div class="metrics">
+          <div class="metric hero">
+            <div class="k">이 기울기에서 가능한 독립 채널</div>
+            <div class="v"><span id="nmax">7</span><u> ch</u></div>
+          </div>
+          <div class="metric">
+            <div class="k">채널 간격 Δx</div>
+            <div class="v" id="dx">0.91<u> mm</u></div>
+          </div>
+          <div class="metric">
+            <div class="k">인접 감쇠 ΔL</div>
+            <div class="v" id="dl">3.4<u> dB</u></div>
+          </div>
+          <div class="metric">
+            <div class="k">인접 채널 크로스토크</div>
+            <div class="v" id="xt">46<u> %</u></div>
+          </div>
+          <div class="metric">
+            <div class="k">변별 대비 (ripple)</div>
+            <div class="v" id="rip">29<u> %</u></div>
+          </div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="modecmp" id="cmp"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card notes">
+    <h2>모델 · 가정 · 한계</h2>
+    <p>각 전극의 흥분 프로파일을 <b>I(x) = 10<sup>−(기울기·거리)/10</sup></b> 로 두었습니다. 즉 자극점에서 멀어질수록 지각 세기가 일정한 dB/mm 비율로 감쇠한다고 가정합니다. 인접 채널이 <b>기준 dB</b> 이상 분리되어야 독립으로 보고, 독립 채널 상한은 <b>N_max = ⌊길이·기울기 / 기준⌋</b> 로 계산합니다. Bipolar(3.7 dB/mm)·20 mm·10 dB 기준에서 N_max ≈ 7로, 임상에서 보고되는 5–10개의 실질 독립 채널 범위와 대략 일치합니다.</p>
+    <p><b>의도적 단순화:</b> 실제 와우의 흥분 확산은 좌우 비대칭이고, 기울기는 위치·신경 생존율·전극–신경 거리에 따라 달라집니다. current focusing 기법의 기울기(~7.4 dB/mm)는 dB/mm로 직접 환산된 측정값이 아니라 bipolar의 약 2배로 둔 낙관적 추정치입니다. 따라서 이 도구는 정확한 예측기가 아니라, <b>전극 밀도만 높여서는 채널 수 한계를 넘을 수 없다</b>는 1차적 직관을 위한 모델입니다. 이 물리적 상한이 광유전학·소멸파처럼 더 가파른 감쇠 메커니즘을 탐구하게 되는 동기입니다.</p>
+    <p class="refs">참고 · Nelson et al. (2008) fmSTC, J. Acoust. Soc. Am. 123(3) · Friesen et al. (2001) · Fishman et al. (1997) · Landsberger &amp; Srinivasan (2009)</p>
+  </div>
+
+  <div class="sbreak"><span>↓ 전극 밀도의 끝에서 · 다른 감쇠 메커니즘으로</span></div>
+
+  <!-- ===================== SECTION 2 · 소멸파 광유전학 ===================== -->
+  <header>
+    <div class="eyebrow cy">Optical Cochlear Implant · Near-field Optogenetics</div>
+    <h1>그렇다면 <em class="cy">소멸파</em>로<br>그 한계를 넘을 수 있을까</h1>
+    <p class="lede">전기 자극의 한계는 전류가 ~1/r로 넓게 퍼진다는 데 있었습니다. 빛을 도파관 안에서 전반사시키면 표면 밖으로는 깊이 방향으로 <b>~100 nm 만에</b> 사라지는 <b>소멸파(evanescent wave)</b>만 새어 나옵니다. 그래서 표적 막 <b>아래</b>의 세포는 안전하고, 가로로는 <b>도파관이 덮은 폭</b>만 자극됩니다 — 채널 간격을 전류 확산이 아니라 도파관 크기가 정하게 되는 거죠. 아래에서 도파관 폭·감쇠 길이·채널 간격을 직접 움직여 보세요.</p>
+  </header>
+
+  <div class="stage">
+    <!-- SCENE -->
+    <div class="card plot-card">
+      <div class="plot-head">
+        <div class="plot-title">소멸파 자극 영역 <b>vs</b> 신경 위치 (가로·세로)</div>
+        <div class="legend">
+          <span><i class="dot" style="background:#ffb24d"></i>자극됨</span>
+          <span><i class="dot" style="background:#566276"></i>자극 안 됨</span>
+          <span><i class="dot" style="background:#4fe3c8"></i>도파관</span>
+        </div>
+      </div>
+      <svg id="ogScene" width="100%" viewBox="0 0 680 340" role="img" style="display:block">
+        <title>소멸파 자극의 가로·세로 번짐과 채널 간격 데모</title>
+        <desc>도파관 폭, 소멸파 감쇠 길이, 두 채널 간격을 조절하면 표면 아래·도파관 폭 안·가장자리 너머 세포의 자극 여부와 채널 누화가 바뀐다.</desc>
+        <line x1="40" y1="90" x2="640" y2="90" stroke="#566276" stroke-opacity="0.5" stroke-width="0.6" stroke-dasharray="4 4"/>
+        <text x="340" y="58" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:12px;fill:#8896a8">도파관 — 빛은 내부에 갇혀 전반사</text>
+        <text x="636" y="84" text-anchor="end" style="font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#566276">표면 = 막 밀착면</text>
+        <text x="44" y="110" style="font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#566276">깊이 ↓</text>
+        <text x="340" y="328" text-anchor="middle" style="font-family:'IBM Plex Mono',monospace;font-size:11px;fill:#566276">← 와우 길이 방향 (가로) →</text>
+        <g id="ogWg"></g>
+        <g id="ogNeurons"></g>
+      </svg>
+    </div>
+
+    <!-- SIDE -->
+    <div class="side">
+      <div class="card controls">
+        <div class="ctl-title">소멸파 · 도파관 기하</div>
+        <div class="field">
+          <label>도파관 폭 <span class="val"><span id="ogWv">40</span><u> rel</u></span></label>
+          <input type="range" id="ogW" min="12" max="160" step="4" value="40">
+        </div>
+        <div class="field">
+          <label>소멸파 감쇠 길이 δ <span class="val"><span id="ogDv">14</span><u> rel</u></span></label>
+          <input type="range" id="ogD" min="8" max="40" step="2" value="14">
+        </div>
+
+        <div class="toggle" id="ogTwo">
+          <div class="box"></div>
+          <span>두 번째 채널 — 옆 채널과 누화 보기</span>
+        </div>
+        <div class="field dim" id="ogSpRow" style="margin-top:18px">
+          <label>채널 간격 <span class="val"><span id="ogSv">140</span><u> rel</u></span></label>
+          <input type="range" id="ogS" min="30" max="340" step="10" value="140" disabled>
+        </div>
+      </div>
+
+      <div class="card readout">
+        <div class="ro-title">자극 결과 · Live</div>
+        <div class="metrics">
+          <div class="metric hero cy">
+            <div class="k">자극된 신경세포</div>
+            <div class="v"><span id="ogCnt">0</span><u> cells</u></div>
+          </div>
+        </div>
+        <div class="verdict" id="ogVerdict"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card notes">
+    <h2>모델 · 가정 · 한계</h2>
+    <p>각 도파관의 소멸장을 <b>I(x, y) = e<sup>−y/δ</sup></b> 로 두되, 도파관이 덮은 폭 안에서는 가로로 균일하고(전반사 영역), 가장자리 바깥에서는 fringing으로 <b>~δ</b> 규모로 감쇠한다고 가정합니다. 따라서 유효 자극 폭 ≈ 도파관 폭 + 약간의 가장자리 번짐이고, 깊이로는 δ 규모로 급격히 죽어 표적 아래의 세포를 건드리지 않습니다. 채널 간격을 정하는 것은 전류 확산이 아니라 도파관 풋프린트입니다.</p>
+    <p><b>의도적 단순화:</b> 슬라이더 값은 실제 물리 단위가 아니라 화면 비례(schematic)입니다. 실제 소멸파 침투깊이는 ~50–100 nm 수준으로(Kaspar et al. 2024는 도파관 위 ChR2 뉴런에서 침투깊이 57 nm를 측정), 전기 자극의 ~1/r보다 자릿수가 다른 가파른 감쇠입니다. 그래서 <b>가로(tonotopic) 선택성은 더 이상 채널 수의 병목이 아닙니다.</b> 진짜 한계는 ① 막을 ~100 nm 안에 밀착시키는 것과 ② 채널당 충분한 SGN을 동원하는 것(음량·지각)으로 옮겨갑니다 — 위쪽 전기 모델과는 정반대 방향의 한계입니다.</p>
+    <p class="refs">참고 · Kaspar et al. (2024) Adv. Sci. 11(12), 2304561 · Dieter et al. (2019) Nat. Commun. 10, 1962 · Keppeler/Dieter &amp; Moser (μLED optical cochlear implant)</p>
+  </div>
+
+  <footer>
+    <span>전기 자극 채널 한계 + 소멸파 광유전학 인터랙티브 모델 · 신경보완기술 학습 과제 기반</span>
+    <span>원종범 · <a href="https://jbwon.com" target="_blank" rel="noopener">jbwon.com</a></span>
+  </footer>
+
+</div>
+
+<!-- ===================== SCRIPT 1 · 전기 자극 ===================== -->
+<script>
+(function(){
+  const cv=document.getElementById('plot'), ctx=cv.getContext('2d');
+  const S={slope:3.7, n:22, len:20, thr:10, bio:false};
+  let curSlope=3.7, raf=null;
+
+  // ---- elements
+  const el={
+    slope:document.getElementById('slope'), n:document.getElementById('n'),
+    len:document.getElementById('len'), thr:document.getElementById('thr'),
+    slopeV:document.getElementById('slopeV'), nV:document.getElementById('nV'),
+    lenV:document.getElementById('lenV'), thrV:document.getElementById('thrV'),
+    nmax:document.getElementById('nmax'), dx:document.getElementById('dx'),
+    dl:document.getElementById('dl'), xt:document.getElementById('xt'), rip:document.getElementById('rip'),
+    verdict:document.getElementById('verdict'), cmp:document.getElementById('cmp'),
+    axLen:document.getElementById('axLen'), bioLeg:document.getElementById('bioLeg'),
+  };
+
+  const intensity=(dist,slope)=>Math.pow(10,-(slope*dist)/10);
+
+  function resize(){
+    const w=cv.parentElement.clientWidth-36;
+    const h=Math.max(300,Math.round(w*0.52));
+    const dpr=window.devicePixelRatio||1;
+    cv.style.height=h+'px';
+    cv.width=w*dpr; cv.height=h*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    cv._w=w; cv._h=h;
+    draw();
+  }
+
+  function compute(){
+    const {slope,n,len,thr}=S;
+    const dx=len/n;
+    const dl=slope*dx;
+    const xt=intensity(dx,slope)*100;
+    const nmax=Math.max(1,Math.floor(len*slope/thr));
+    const ripple=(1-intensity(dx/2,slope))*100;
+    return {dx,dl,xt,nmax,ripple,eff:Math.min(n,nmax)};
+  }
+
+  function draw(){
+    const w=cv._w,h=cv._h; if(!w) return;
+    const m={l:46,r:14,t:16,b:14};
+    const pw=w-m.l-m.r, ph=h-m.t-m.b;
+    ctx.clearRect(0,0,w,h);
+
+    const {len,n,thr}=S, slope=curSlope;
+    const X=x=>m.l+(x/len)*pw;          // mm -> px
+    const Y=v=>m.t+(1-v)*ph;            // 0..1 -> px
+
+    // grid + dB gridlines
+    ctx.lineWidth=1; ctx.font='10px "IBM Plex Mono",monospace'; ctx.textBaseline='middle';
+    const dbLines=[0,3,6,10,20];
+    dbLines.forEach(db=>{
+      const v=Math.pow(10,-db/10), y=Y(v);
+      ctx.strokeStyle= db===thr ? 'rgba(255,107,122,.0)' : 'rgba(26,34,48,.9)';
+      ctx.beginPath();ctx.moveTo(m.l,y);ctx.lineTo(w-m.r,y);ctx.stroke();
+      ctx.fillStyle='#566276';ctx.textAlign='right';
+      ctx.fillText('-'+db,m.l-8,y);
+    });
+    // vertical faint grid
+    ctx.strokeStyle='rgba(26,34,48,.6)';
+    for(let i=0;i<=4;i++){const x=m.l+pw*i/4;ctx.beginPath();ctx.moveTo(x,m.t);ctx.lineTo(x,h-m.b);ctx.stroke();}
+
+    // electrode positions
+    const xs=[];
+    if(n===1){xs.push(len/2);}
+    else{const step=len/n; for(let i=0;i<n;i++) xs.push(step*(i+0.5));}
+
+    // individual curves (faint)
+    ctx.lineWidth=1;
+    xs.forEach((xe,i)=>{
+      ctx.beginPath();
+      for(let px=0;px<=pw;px+=2){
+        const xmm=(px/pw)*len;
+        const v=intensity(Math.abs(xmm-xe),slope);
+        const X0=m.l+px, Y0=Y(v);
+        if(px===0)ctx.moveTo(X0,Y0);else ctx.lineTo(X0,Y0);
+      }
+      ctx.strokeStyle='rgba(255,178,77,'+(n>40?0.07:0.16)+')';
+      ctx.stroke();
+    });
+
+    // envelope (max over electrodes) — the money curve
+    const env=[];
+    for(let px=0;px<=pw;px++){
+      const xmm=(px/pw)*len; let mx=0;
+      for(const xe of xs){const v=intensity(Math.abs(xmm-xe),slope); if(v>mx)mx=v;}
+      env.push(mx);
+    }
+    // fill
+    const grad=ctx.createLinearGradient(0,m.t,0,h-m.b);
+    grad.addColorStop(0,'rgba(255,140,77,.32)');
+    grad.addColorStop(1,'rgba(255,140,77,.02)');
+    ctx.beginPath();ctx.moveTo(m.l,Y(0));
+    env.forEach((v,px)=>ctx.lineTo(m.l+px,Y(v)));
+    ctx.lineTo(m.l+pw,Y(0));ctx.closePath();
+    ctx.fillStyle=grad;ctx.fill();
+    // stroke
+    ctx.beginPath();
+    env.forEach((v,px)=>{const X0=m.l+px,Y0=Y(v);px===0?ctx.moveTo(X0,Y0):ctx.lineTo(X0,Y0);});
+    ctx.strokeStyle='#ffb24d';ctx.lineWidth=2;ctx.stroke();
+
+    // biological reference (illustrative)
+    if(S.bio){
+      const bioSlope=55, xe=len/2;
+      ctx.beginPath();
+      for(let px=0;px<=pw;px++){
+        const xmm=(px/pw)*len; const v=intensity(Math.abs(xmm-xe),bioSlope);
+        const X0=m.l+px,Y0=Y(v);px===0?ctx.moveTo(X0,Y0):ctx.lineTo(X0,Y0);
+      }
+      ctx.strokeStyle='#4fe3c8';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
+    }
+
+    // threshold line
+    const yt=Y(Math.pow(10,-thr/10));
+    ctx.strokeStyle='rgba(255,107,122,.85)';ctx.lineWidth=1.4;ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.moveTo(m.l,yt);ctx.lineTo(w-m.r,yt);ctx.stroke();ctx.setLineDash([]);
+
+    // electrode ticks
+    ctx.fillStyle='rgba(255,178,77,.5)';
+    xs.forEach(xe=>{ctx.fillRect(X(xe)-0.5,h-m.b,1,5);});
+
+    // y label
+    ctx.save();ctx.translate(13,m.t+ph/2);ctx.rotate(-Math.PI/2);
+    ctx.fillStyle='#566276';ctx.textAlign='center';ctx.font='10px "IBM Plex Mono",monospace';
+    ctx.fillText('지각 세기 (dB 감쇠)',0,0);ctx.restore();
+  }
+
+  function render(){
+    const c=compute();
+    el.nmax.textContent=c.nmax;
+    el.dx.innerHTML=c.dx.toFixed(2)+'<u> mm</u>';
+    el.dl.innerHTML=c.dl.toFixed(2)+'<u> dB</u>';
+    el.xt.innerHTML=c.xt.toFixed(1)+'<u> %</u>';
+    el.rip.innerHTML=c.ripple.toFixed(1)+'<u> %</u>';
+
+    const v=el.verdict;
+    if(S.n<=c.nmax){
+      v.className='verdict ok';
+      v.innerHTML='전극 <b>'+S.n+'개</b>가 모두 독립 채널로 기능할 수 있는 영역입니다. (간격이 충분히 넓음)';
+    }else{
+      v.className='verdict warn';
+      v.innerHTML='전극을 <b>'+S.n+'개</b> 넣어도 실질 독립 채널은 <b>≈ '+c.nmax+'개</b>. 나머지는 인접 자극과 겹쳐 변별되지 않습니다 — <b>전극 밀도만으로는 한계를 넘지 못합니다.</b>';
+    }
+
+    // mode comparison chips
+    const modes=[['MP',1.2],['BP',3.7],['Focus',7.4]];
+    el.cmp.innerHTML=modes.map(([k,sl])=>{
+      const nm=Math.max(1,Math.floor(S.len*sl/S.thr));
+      return '<div class="chip"><div class="cl">'+k+'</div><div class="cv">'+nm+' ch</div></div>';
+    }).join('');
+
+    el.axLen.textContent=S.len+' mm 어레이 · 전극 '+S.n+'개';
+  }
+
+  function animateSlope(){
+    if(Math.abs(curSlope-S.slope)<0.01){curSlope=S.slope;draw();raf=null;return;}
+    curSlope+=(S.slope-curSlope)*0.22;
+    draw();
+    raf=requestAnimationFrame(animateSlope);
+  }
+  function kick(){ if(!raf) raf=requestAnimationFrame(animateSlope); }
+
+  // ---- bindings
+  el.slope.oninput=e=>{S.slope=+e.target.value;el.slopeV.textContent=S.slope.toFixed(1);syncSeg();render();kick();};
+  el.n.oninput=e=>{S.n=+e.target.value;el.nV.textContent=S.n;render();draw();};
+  el.len.oninput=e=>{S.len=+e.target.value;el.lenV.textContent=S.len;render();draw();};
+  el.thr.oninput=e=>{S.thr=+e.target.value;el.thrV.textContent=S.thr;render();draw();};
+
+  const seg=document.getElementById('seg');
+  seg.querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{
+      S.slope=+b.dataset.slope;
+      el.slope.value=S.slope;el.slopeV.textContent=S.slope.toFixed(1);
+      syncSeg();render();kick();
+    };
+  });
+  function syncSeg(){
+    seg.querySelectorAll('button').forEach(b=>{
+      b.classList.toggle('on',Math.abs(+b.dataset.slope-S.slope)<0.05);
+    });
+  }
+
+  const bioT=document.getElementById('bioT');
+  bioT.onclick=()=>{S.bio=!S.bio;bioT.classList.toggle('on',S.bio);el.bioLeg.style.display=S.bio?'flex':'none';draw();};
+
+  window.addEventListener('resize',resize);
+  render();resize();
+})();
+</script>
+
+<!-- ===================== SCRIPT 2 · 소멸파 광유전학 ===================== -->
+<script>
+(function(){
+  const svgns='http://www.w3.org/2000/svg';
+  const ng=document.getElementById('ogNeurons'), wg=document.getElementById('ogWg');
+  const sw=document.getElementById('ogW'), sd=document.getElementById('ogD'), ss=document.getElementById('ogS');
+  const tog=document.getElementById('ogTwo'), spRow=document.getElementById('ogSpRow');
+  const NEUR=[];
+  for(let x=66;x<=618;x+=32){ for(let y=104;y<=286;y+=26){
+    const c=document.createElementNS(svgns,'circle');
+    c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',4);
+    ng.appendChild(c); NEUR.push({x:x,y:y,el:c});
+  }}
+  const y0=90, Ith=0.1;
+  let two=false;
+
+  function L(a,b,t){return Math.round(a+(b-a)*t);}
+  function hot(t){ t=Math.max(0,Math.min(1,t)); return 'rgb(255,'+L(178,107,t)+','+L(77,122,t)+')'; } // amber -> rose
+
+  function fieldAt(x,y,cxs,w,d){
+    let I=0;
+    cxs.forEach(function(cx){
+      const xL=cx-w/2, xR=cx+w/2;
+      let dy=y-y0; if(dy<0) dy=0;
+      const depth=Math.exp(-dy/d);
+      let lat;
+      if(x>=xL && x<=xR){ lat=1; }
+      else { const dxe = x<xL ? xL-x : x-xR; lat=Math.exp(-dxe/d); }
+      const v=depth*lat; if(v>I) I=v;
+    });
+    return I;
+  }
+
+  function update(){
+    const w=+sw.value, d=+sd.value, Sgap=+ss.value;
+    const cxs = two ? [340 - Sgap/2, 340 + Sgap/2] : [340];
+    wg.innerHTML='';
+    cxs.forEach(function(cx){
+      const r=document.createElementNS(svgns,'rect');
+      r.setAttribute('x',cx-w/2); r.setAttribute('y',66); r.setAttribute('width',w); r.setAttribute('height',16); r.setAttribute('rx',3);
+      r.setAttribute('fill','#4fe3c8');
+      wg.appendChild(r);
+    });
+    let fired=0;
+    NEUR.forEach(function(n){
+      const I=fieldAt(n.x,n.y,cxs,w,d);
+      if(I>=Ith){ fired++; n.el.setAttribute('fill',hot((I-Ith)/0.4)); n.el.setAttribute('stroke','#ff6b7a'); n.el.setAttribute('stroke-width','0.5'); n.el.setAttribute('stroke-opacity','0.55'); }
+      else { n.el.setAttribute('fill','#566276'); n.el.setAttribute('stroke','none'); }
+    });
+    document.getElementById('ogCnt').textContent=fired;
+    document.getElementById('ogWv').textContent=w;
+    document.getElementById('ogDv').textContent=d;
+    document.getElementById('ogSv').textContent=Sgap;
+
+    const vd=document.getElementById('ogVerdict');
+    if(!two){
+      vd.className='verdict';
+      vd.innerHTML='도파관 폭 안의 세포만 자극됩니다. 폭 바깥은 ~δ 규모로 곧 꺼지고, 아래 깊은 세포도 안전합니다 — <b>가로 해상도 = 도파관 폭</b>.';
+    } else {
+      const mid=fieldAt(340,104,cxs,w,d); // 두 채널 사이 가운데(맨 윗줄)
+      if(mid>=Ith){
+        vd.className='verdict warn';
+        vd.innerHTML='두 채널의 소멸파가 가운데에서 겹쳐 <b>누화(crosstalk)</b>가 생깁니다 — 간격을 넓히거나 δ를 더 작게(가파르게).';
+      } else {
+        vd.className='verdict ok';
+        vd.innerHTML='두 채널이 또렷이 <b>분리</b>됩니다 (가운데가 꺼짐). 이 간격이면 독립 채널입니다.';
+      }
+    }
+  }
+
+  function sync(){ ss.disabled=!two; spRow.classList.toggle('dim',!two); }
+
+  sw.addEventListener('input',update);
+  sd.addEventListener('input',update);
+  ss.addEventListener('input',update);
+  tog.addEventListener('click',function(){ two=!two; tog.classList.toggle('on',two); sync(); update(); });
+
+  sync(); update();
+})();
+</script>
+
+</body>
+</html>
